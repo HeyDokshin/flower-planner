@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Белград — воздух как цветы</title>
-<!-- запуск с экрана «Домой»: без панелей браузера, картинка заходит под чёлку и полоску внизу -->
+<title>Belgrade: air as flowers</title>
+<!-- launched from the Home Screen: no browser bars, the picture runs under the notch and the home indicator -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Белград">
+<meta name="apple-mobile-web-app-title" content="Belgrade">
 <meta name="theme-color" content="#02030c">
 <meta name="color-scheme" content="dark">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
@@ -18,10 +18,10 @@
   html, body { touch-action: none; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   #stage { position: fixed; inset: 0; }
   #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  /* слой 1 — цветы, слой 2 — стеклянная матрица, преломляющая слой 1 */
+  /* layer 1: flowers; layer 2: the glass matrix refracting layer 1 */
   #glass { transition: opacity .5s ease; }
   body.noglass #glass { opacity: 0; }
-  /* размер сетки: появляется при движении мыши, прокрутке или касании, прячется через 5 секунд покоя */
+  /* grid size: appears on mouse move, scroll or touch, hides after 5 seconds of inactivity */
   #sizes { position: fixed; left: 50%; bottom: calc(max(20px, env(safe-area-inset-bottom)) + 4px); transform: translate(-50%, 12px);
            display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: #070a18cc; border: 1px solid #ffffff26;
            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); opacity: 0; pointer-events: none; transition: opacity .35s ease, transform .35s ease; }
@@ -32,7 +32,7 @@
   #sizes button:focus-visible { outline: 2px solid #8fb0ff; outline-offset: 1px; }
   @media (pointer: coarse) { #sizes button { padding: 12px 18px; font-size: 13px; } }
   @media (prefers-reduced-motion: reduce) { #sizes { transition: none; } }
-  /* подпись выбранной плитки: район, индекс качества воздуха, ветер */
+  /* label of the selected tile: district, air quality index, wind */
   #cell { position: fixed; left: 0; top: 0; pointer-events: none; opacity: 0; color: #fff; text-align: center; will-change: transform, opacity;
           display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
   #cell > * { transform-origin: 50% 50%; white-space: nowrap; }
@@ -42,10 +42,10 @@
 </head>
 <body>
 <div id="stage">
-  <canvas id="flowers" aria-label="Карта районов Белграда в виде цветов"></canvas>
+  <canvas id="flowers" aria-label="Map of Belgrade districts as flowers"></canvas>
   <canvas id="glass" aria-hidden="true"></canvas>
 </div>
-<div id="sizes" role="group" aria-label="Размер сетки">
+<div id="sizes" role="group" aria-label="Grid size">
   <button type="button" data-size="small" aria-pressed="false">small</button>
   <button type="button" data-size="medium" aria-pressed="true">medium</button>
   <button type="button" data-size="large" aria-pressed="false">large</button>
@@ -58,7 +58,7 @@
 <script>
 (() => {
 'use strict';
-const R_MAX = 78, WARP = 0.56;    // «рыбий глаз», чтобы маленькие центральные районы были видны
+const R_MAX = 78, WARP = 0.56;    // fisheye, so the small central districts stay visible
 
 const flowersCv = document.getElementById('flowers');
 const glassCv = document.getElementById('glass');
@@ -66,9 +66,9 @@ const ctx = flowersCv.getContext('2d');
 const cellEl = document.getElementById('cell'), cellName = cellEl.querySelector('.name'), cellNum = cellEl.querySelector('.num'), cellWind = cellEl.querySelector('.wind');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// ---------- цвет ----------
+// ---------- colour ----------
 const clamp01 = v => Math.max(0, Math.min(1, v));
-// Шкала синий → розовый растянута на текущий разброс PM2.5 по городу (границы считает buildSprites)
+// The blue → pink scale is stretched over the current PM2.5 spread across the city (bounds set by buildSprites)
 let pmLo = 10, pmHi = 70;
 const airT = pm => clamp01((pm - pmLo) / (pmHi - pmLo));
 function tone(t, dl = 0, ds = 0, a = 1) {
@@ -77,9 +77,8 @@ function tone(t, dl = 0, ds = 0, a = 1) {
   const l = 50 + 12 * t + dl;
   return `hsla(${h.toFixed(1)},${Math.max(0, Math.min(100, s)).toFixed(1)}%,${Math.max(0, Math.min(100, l)).toFixed(1)}%,${a})`;
 }
-const airLabel = pm => pm < 10 ? 'чисто' : pm < 20 ? 'хорошо' : pm < 25 ? 'умеренно' : pm < 50 ? 'плохо' : pm < 75 ? 'очень плохо' : 'опасно';
 
-// ---------- геометрия ----------
+// ---------- geometry ----------
 function hashStr(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 function rng(seed) { let a = seed; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
@@ -88,7 +87,7 @@ function warp(x, y) {
   const k = R_MAX * Math.pow(r / R_MAX, WARP) / r;
   return [x * k, -y * k];
 }
-// кольца в км → уплотняем рёбра → искажаем
+// rings in km → densify edges → warp
 const base = DISTRICTS.map(d => {
   const pts = [];
   for (let i = 0; i < d.ring.length - 2; i += 2) {
@@ -120,7 +119,7 @@ function distToEdge(pts, x, y) {
   }
   return Math.sqrt(m);
 }
-// сердцевина цветка — самая «глубокая» точка района
+// flower heart: the deepest point inside the district
 function heart(pts) {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
@@ -135,7 +134,7 @@ function heart(pts) {
   return best;
 }
 const SAMPLES = 360;
-// радиус границы района в каждом направлении от сердцевины
+// distance from the heart to the district border in every direction
 function radial(pts, cx, cy) {
   const R = new Float32Array(SAMPLES);
   for (let s = 0; s < SAMPLES; s++) {
@@ -158,22 +157,21 @@ const sampleR = (R, a) => {
   return R[i % SAMPLES] * (1 - t) + R[(i + 1) % SAMPLES] * t;
 };
 
-// Параметры стекла — один в один с панелью Glass в Фигме
-// Размер сетки — число плиток в ряду: на телефоне плитки крупнее
+// Glass parameters, matching the Glass panel in Figma
+// Grid size is the number of tiles per row; tiles are larger on phones
 const TILES = { phone: { small: 12, medium: 8, large: 5 }, desktop: { small: 32, medium: 24, large: 12 } };
 let gridSize = 'medium';
-try { const v = localStorage.getItem('grid-size'); if (v in TILES.phone) gridSize = v; } catch (err) { /* нет доступа к хранилищу — остаётся medium */ }
+try { const v = localStorage.getItem('grid-size'); if (v in TILES.phone) gridSize = v; } catch (err) { /* no storage access: stay on medium */ }
 const GLASS = { lightAngle: 45, lightIntensity: 32, refraction: 100, depth: 40, dispersion: 40, frost: 5, splay: 29, corners: 35, tint: 0, tiles: 24, hover: 22 };
-// Ветер
-// Ветер: sway — размах при «обычном» ветре; направление, сила и порывы приходят из прогноза (refreshWind)
+// Wind: sway is the swing in ordinary wind; direction, strength and gusts come from the forecast (refreshWind)
 const WIND = { dir: -0.35, sway: 0.3, speed: 1, gust: .38, clock: 0, last: 0 };
-const windAmp = v => Math.max(.45, Math.min(2.6, v / 10));        // км/ч → размах качания (12 км/ч = 1)
+const windAmp = v => Math.max(.45, Math.min(2.6, v / 10));        // km/h → swing amplitude (10 km/h = 1)
 
 let flowers = [], W = 0, H = 0, DPR = 1, RS = 1;
 
-// ---------- показатели по зонам ----------
-// Модель качества воздуха считает город по сетке с шагом 0,1° (примерно 8 × 11 км). Запрашиваем все её узлы
-// над Белградом и между узлами плавно интерполируем — так у каждой клетки и каждого лепестка своё значение.
+// ---------- readings by zone ----------
+// The air quality model covers the city on a 0.1° grid (about 8 × 11 km). We request every node over Belgrade
+// and interpolate smoothly between them, so every tile and every petal gets its own value.
 const LAT0 = 44.8125, LON0 = 20.4612, KX = 111.32 * Math.cos(LAT0 * Math.PI / 180), KY = 110.57;
 const GRID = { lat0: 44.2, lon0: 19.9, nLat: 10, nLon: 11, step: .1, pm: null, aqi: null, wx: null, wy: null, spd: null, gust: null };
 const gridCoords = () => {
@@ -187,7 +185,7 @@ function field(arr, lat, lon) {
   return (arr[i * n + j] * (1 - v) + arr[i * n + j + 1] * v) * (1 - u) + (arr[(i + 1) * n + j] * (1 - v) + arr[(i + 1) * n + j + 1] * v) * u;
 }
 const PL = { sm: null, NB: 240, over: 1.04 };
-// точка экрана → широта и долгота (обратное к раскладке карты)
+// screen point → latitude and longitude (inverse of the map layout)
 function geoAt(sx, sy) {
   const ox = sx - W / 2, oy = sy - H / 2, k = Math.hypot(ox, oy);
   if (k < 1e-6 || !PL.sm) return [LAT0, LON0];
@@ -197,15 +195,15 @@ function geoAt(sx, sy) {
   const rw = k * rc / (edge * PL.over), r0 = R_MAX * Math.pow(rw / R_MAX, 1 / WARP);
   return [LAT0 - dy * r0 / KY, LON0 + dx * r0 / KX];
 }
-// показатели в точке экрана; пока сетка не загружена — значения района f
+// readings at a screen point; until the grid has loaded, the values of district f
 function localAt(sx, sy, f) {
   const [lat, lon] = geoAt(sx, sy), out = { pm25: f ? f.d.aq.pm25 : 20, aqi: f ? f.d.aq.aqi : 40, wind: f ? f.d.wind : null };
   if (GRID.pm) { out.pm25 = field(GRID.pm, lat, lon); out.aqi = field(GRID.aqi, lat, lon); }
   if (GRID.wx) out.wind = windFrom(field(GRID.wx, lat, lon), field(GRID.wy, lat, lon), field(GRID.gust, lat, lon), field(GRID.spd, lat, lon));
   return out;
 }
-// вектор «куда дует» (x — на восток, y — на юг) → скорость, порывы, направление
-// скорость интерполируется отдельно: если складывать векторы с разным направлением, она занижается
+// downwind vector (x east, y south) → speed, gusts, direction
+// speed is interpolated separately: adding vectors with different directions would understate it
 function windFrom(vx, vy, gust, speed) {
   return { speed, gust: Math.max(gust, speed), rad: Math.atan2(vy, vx), deg: (Math.atan2(-vx, vy) * 180 / Math.PI + 360) % 360 };
 }
@@ -213,15 +211,15 @@ const bgCv = document.createElement('canvas');
 
 function layout() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
-  RS = Math.min(DPR, 1.5);                     // слой цветов можно рисовать чуть грубее — стекло его всё равно размывает
-  // размер берём у самой сцены: в web app на айфоне он включает зоны под чёлкой и полоской «Домой»
+  RS = Math.min(DPR, 1.5);                     // the flower layer can be slightly coarser, the glass blurs it anyway
+  // take the size from the stage itself: in the iPhone web app it includes the areas under the notch and home indicator
   const box = document.getElementById('stage').getBoundingClientRect();
   W = Math.round(box.width) || innerWidth; H = Math.round(box.height) || innerHeight;
   GLASS.tiles = TILES[W < 768 ? 'phone' : 'desktop'][gridSize];
   glassCv.width = Math.round(W * DPR); glassCv.height = Math.round(H * DPR);
   for (const cv of [flowersCv, bgCv]) { cv.width = Math.round(W * RS); cv.height = Math.round(H * RS); }
-  // карта растягивается на весь экран (с небольшим выходом за края), пропорции символические
-  // …а контур города по каждому направлению от центра дотягивается до края экрана, чтобы цветы доходили до углов
+  // the map is stretched over the whole screen (slightly past the edges); proportions are symbolic
+  // …and the city outline is pulled to the screen edge in every direction from the centre, so flowers reach the corners
   const over = PL.over, NB = PL.NB, rim = new Float32Array(NB);
   for (const b of base) for (const [x, y] of b.pts) {
     const i = Math.floor((Math.atan2(y, x) / (Math.PI * 2) + 1) % 1 * NB) % NB; rim[i] = Math.max(rim[i], Math.hypot(x, y));
@@ -249,24 +247,24 @@ function layout() {
     for (let s = 0; s < SAMPLES; s++) { if (R[s] > rMax) { rMax = R[s]; aMax = s / SAMPLES * Math.PI * 2; } rMin = Math.min(rMin, R[s]); sum += R[s]; }
     const rand = rng(hashStr(d.id));
     const mean = sum / SAMPLES;
-    // длина лепестка: небольшая и почти одинаковая у всех районов, чтобы ничего не растягивалось
+    // petal length: small and nearly equal in all districts, so nothing looks stretched
     const L = Math.max(14, Math.min(mean * 0.5, Math.sqrt(W * H) * 0.062));
     return { d, idx, p, cx, cy, R, rMax, rMin, mean, L, phase: aMax, seed: hashStr(d.id), petals: [], stamens: null };
   }).sort((a, b) => b.mean - a.mean);
 }
 
 const LIGHT = [-0.6, -0.8];
-// ---------- слой 1: цветы ----------
-// Район заполняется рядами небольших лепестков: внешний ряд кончиками лежит на границе района,
-// каждый следующий ряд — на шаг ближе к сердцевине (как у георгина). Силуэт цветка = силуэт района.
-// Лепестки рисуются один раз в спрайты (ось — вдоль +x, основание в нуле), в кадре их лишь качает ветер.
-// Виды цветов. Район получает свою комбинацию формы лепестка, рисунка на нём и сердцевины.
+// ---------- layer 1: flowers ----------
+// A district is filled with rings of small petals placed around the heart, only inside its real outline.
+// The silhouette of the flower is the silhouette of the district.
+// Petals are drawn once into sprites (axis along +x, base at the origin); each frame only sways them in the wind.
+// Flower species. Each district gets its own mix of petal shape, petal pattern and heart.
 const SHAPES = [
-  { name: 'ланцет', fan: 0, a: .75, e: 1.05, hw: .21, lf: 1.0 },
-  { name: 'ложка', fan: 0, a: 1.5, e: .55, hw: .3, lf: .86 },
-  { name: 'сердце', fan: 1, ha: .5, e: .3, notch: .22, wave: 0, wf: 0, hw: .36, lf: .9 },
-  { name: 'гофре', fan: 1, ha: .62, e: .42, notch: 0, wave: .055, wf: 17, hw: .43, lf: .8 },
-  { name: 'лента', fan: 0, a: 1.1, e: .4, hw: .105, lf: 1.3 },
+  { name: 'lancet', fan: 0, a: .75, e: 1.05, hw: .21, lf: 1.0 },
+  { name: 'spoon', fan: 0, a: 1.5, e: .55, hw: .3, lf: .86 },
+  { name: 'heart', fan: 1, ha: .5, e: .3, notch: .22, wave: 0, wf: 0, hw: .36, lf: .9 },
+  { name: 'ruffle', fan: 1, ha: .62, e: .42, notch: 0, wave: .055, wf: 17, hw: .43, lf: .8 },
+  { name: 'ribbon', fan: 0, a: 1.1, e: .4, hw: .105, lf: 1.3 },
 ];
 const VARIANTS = 3, LIFTS = 3;
 function species(idx, L) {
@@ -300,40 +298,40 @@ function makeSprite(t, rand, sp, lift, lit) {
   const path = () => { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (const [x, y] of pts) c.lineTo(x, y); c.closePath(); };
   const tt = clamp01(t + (rand() - .5) * 0.05), box = [-pad, -hh - pad, len + pad * 2, (hh + pad) * 2];
 
-  // тень на лепестки ниже
+  // shadow on the petals below
   c.save(); c.shadowColor = 'rgba(0,2,30,.55)'; c.shadowBlur = len * 0.14 * RS;
   path(); c.fillStyle = tone(tt, -20 + lift); c.fill(); c.restore();
-  // основной тон: тёмное основание → насыщенная середина → светлый кончик
+  // base tone: dark base → saturated middle → light tip
   path();
   const g = c.createLinearGradient(0, 0, len, 0);
   g.addColorStop(0, tone(tt, -20 + lift, 4)); g.addColorStop(.25, tone(tt, -8 + lift, 2));
   g.addColorStop(.6, tone(tt, 4 + lift)); g.addColorStop(.88, tone(tt, 14 + lift, -6)); g.addColorStop(1, tone(tt, 8 + lift, -2));
   c.fillStyle = g; c.fill();
   c.save(); c.clip();
-  // объём: освещённая и теневая половины
+  // volume: a lit half and a shaded half
   const sd = c.createLinearGradient(0, -hh * lit, 0, hh * lit);
   sd.addColorStop(0, 'rgba(0,3,40,.34)'); sd.addColorStop(.4, 'rgba(0,3,40,.08)'); sd.addColorStop(.55, 'rgba(0,0,0,0)');
   sd.addColorStop(.82, tone(tt, 30, -12, .3)); sd.addColorStop(1, tone(tt, 38, -22, .12));
   c.fillStyle = sd; c.fillRect(...box);
 
-  // рисунок вида
-  if (sp.pattern === 1) {            // светлая полоса по центру
+  // species pattern
+  if (sp.pattern === 1) {            // light stripe down the centre
     const st = c.createLinearGradient(0, -hw * .5, 0, hw * .5);
     st.addColorStop(0, tone(tt, 40, -30, 0)); st.addColorStop(.5, tone(tt, 42, -34, .62)); st.addColorStop(1, tone(tt, 40, -30, 0));
     c.fillStyle = st; c.fillRect(len * .1, -hw * .5, len * .8, hw);
-  } else if (sp.pattern === 2) {     // тёмное горло
+  } else if (sp.pattern === 2) {     // dark throat
     const th = c.createRadialGradient(0, 0, 0, 0, 0, len * .62);
     th.addColorStop(0, tone(tt, -38, 10, .85)); th.addColorStop(.6, tone(tt, -30, 10, .35)); th.addColorStop(1, tone(tt, -30, 10, 0));
     c.fillStyle = th; c.fillRect(...box);
-  } else if (sp.pattern === 3) {     // светлая кайма
+  } else if (sp.pattern === 3) {     // light edge
     c.save(); c.shadowColor = tone(tt, 44, -30, .9); c.shadowBlur = len * .06 * RS;
     c.strokeStyle = tone(tt, 44, -34, .75); c.lineWidth = len * .13; path(); c.stroke(); c.restore();
-  } else if (sp.pattern === 4) {     // тёмный кончик и светлое основание
+  } else if (sp.pattern === 4) {     // dark tip and light base
     const tp = c.createLinearGradient(0, 0, len, 0);
     tp.addColorStop(0, tone(tt, 40, -30, .55)); tp.addColorStop(.38, tone(tt, 30, -20, 0)); tp.addColorStop(.7, tone(tt, -26, 6, 0)); tp.addColorStop(1, tone(tt, -30, 8, .7));
     c.fillStyle = tp; c.fillRect(...box);
   }
-  // прожилки: чередуются тёмные и светлые, у основания сходятся
+  // veins: dark and light alternate and converge at the base
   c.lineCap = 'round';
   const veins = sp.veins, spread = sp.fan ? .9 : .3, bold = sp.pattern === 0 ? 1.6 : 1;
   for (let v = 0; v < veins; v++) {
@@ -342,34 +340,34 @@ function makeSprite(t, rand, sp, lift, lit) {
     c.lineWidth = Math.max(.5, len * (v % 2 ? .007 : .011));
     c.beginPath(); c.moveTo(len * .04, 0);
     c.quadraticCurveTo(len * .5, mid(.5) + u * hw * 1.1, ex, mid(.95) + u * hw * spread); c.stroke();
-    // короткие боковые жилки
+    // short side veins
     if (v % 2 === 0 && veins < 11) for (let k = 1; k <= 3; k++) {
       const s = .3 + k * .16, x = len * s, y = mid(s) + u * hw * (1.1 * 2 * s * (1 - s) + spread * s * s);
       c.lineWidth = Math.max(.4, len * .005); c.beginPath(); c.moveTo(x, y); c.lineTo(x + len * .07, y + Math.sign(u || 1) * hw * .09); c.stroke();
     }
   }
-  // центральная складка и блик рядом
+  // central fold with a highlight beside it
   const fold = c.createLinearGradient(0, 0, len, 0);
   fold.addColorStop(0, 'rgba(0,2,36,.5)'); fold.addColorStop(.8, 'rgba(0,2,36,.12)'); fold.addColorStop(1, 'rgba(0,2,36,0)');
   c.strokeStyle = fold; c.lineWidth = Math.max(1, len * .03); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(len * .5, mid(.5), len * .94, 0); c.stroke();
   c.strokeStyle = tone(tt, 36, -16, .3); c.lineWidth = Math.max(.6, len * .012);
   c.beginPath(); c.moveTo(len * .14, lit * len * .026); c.quadraticCurveTo(len * .5, mid(.5) + lit * len * .036, len * .88, lit * len * .014); c.stroke();
-  // светящийся край
+  // glowing edge
   c.shadowColor = tone(tt, 40, -10, .9); c.shadowBlur = len * .07 * RS;
   c.strokeStyle = tone(tt, 36, -14, .5); c.lineWidth = Math.max(1, len * .026); path(); c.stroke();
   c.shadowColor = 'transparent';
-  // мягкий блик ближе к кончику
+  // soft highlight closer to the tip
   const hx = len * .7, hy = lit * hw * .3, hl = c.createRadialGradient(hx, hy, 0, hx, hy, len * .4);
   hl.addColorStop(0, tone(tt, 34, -8, .3)); hl.addColorStop(1, tone(tt, 34, -8, 0));
   c.fillStyle = hl; c.fillRect(...box);
-  // глубина у основания
+  // depth at the base
   const oc = c.createRadialGradient(0, 0, 0, 0, 0, len * .45);
   oc.addColorStop(0, 'rgba(2,2,40,.4)'); oc.addColorStop(1, 'rgba(2,2,40,0)');
   c.fillStyle = oc; c.fillRect(...box);
   c.restore();
   return { cv, pad, hh };
 }
-// Сердцевины — в тон цветка, без контрастных точек: светлые тычинки или звезда-пестик
+// Hearts match the flower tone, without contrasting dots: light stamens or a star-shaped pistil
 function makeStamens(f, rand) {
   const kind = f.sp.heartKind % 2, t = f.t, core = Math.max(4, Math.min(f.sp.len * .42, f.rMin * .55)), r = core * 2.6;
   const cv = document.createElement('canvas'); cv.width = cv.height = Math.ceil(r * 2 * RS);
@@ -385,11 +383,11 @@ function makeStamens(f, rand) {
     c.shadowColor = tone(t, -30, 0, .5); c.shadowBlur = core * .12 * RS;
     c.strokeStyle = tone(t, 40, -34, .85); c.lineWidth = Math.max(.7, core * .045);
     c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(Math.cos(a + bend) * l * .55, Math.sin(a + bend) * l * .55, ex, ey); c.stroke();
-    c.save(); c.translate(ex, ey); c.rotate(a + bend * .6);       // пыльник — светлая капля в тон лепестков
+    c.save(); c.translate(ex, ey); c.rotate(a + bend * .6);       // anther: a light drop in the petal tone
     c.fillStyle = tone(t, 44, -40, .95); c.beginPath(); c.ellipse(0, 0, Math.max(1.6, core * .17), Math.max(.9, core * .075), 0, 0, 7); c.fill();
     c.restore();
   }
-  if (kind) {                        // светлая звезда-пестик
+  if (kind) {                        // light star-shaped pistil
     const m = 5 + Math.floor(rand() * 2), R = core * 1.05, a0 = rand() * 6.28;
     c.shadowColor = tone(t, -30, 0, .5); c.shadowBlur = core * .2 * RS;
     c.beginPath();
@@ -400,7 +398,7 @@ function makeStamens(f, rand) {
   }
   return { cv, r };
 }
-// ближайшая точка границы и расстояние до границы по лучу
+// nearest border point, and distance to the border along a ray
 function nearestOnEdge(pts, x, y) {
   let m = 1e18, qx = x, qy = y;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
@@ -423,12 +421,12 @@ function rayToEdge(pts, x, y, dx, dy) {
   return near;
 }
 function buildSprites() {
-  // 1) расставляем лепестки и узнаём PM2.5 под каждым
+  // 1) place the petals and find the PM2.5 under each one
   let lo = 1e9, hi = -1e9;
   for (const f of flowers) {
     const rand = f.rand = rng(f.seed), sp = f.sp = species(f.idx, f.L), len = sp.len;
-    // Лепестки расставляются кольцами вокруг сердцевины, но только внутри настоящего контура района;
-    // у границы они поворачиваются к ней и обрезаются по ней — так цветок точно повторяет форму района.
+    // Petals are placed in rings around the heart, but only inside the real district outline;
+    // near the border they turn towards it and are clipped by it, so the flower follows the district shape exactly.
     let far = 0; for (const [x, y] of f.p) far = Math.max(far, Math.hypot(x - f.cx, y - f.cy));
     const step = len * 0.6, arc = Math.max(len * sp.hw * 1.45, len * .2), list = [];
     for (let j = Math.ceil(far / step); j >= 0; j--) {
@@ -451,13 +449,13 @@ function buildSprites() {
     }
     f.petals = list;
   }
-  // 2) шкала синий → розовый растянута на разброс по всему городу
-  //    (края шкалы — 4-й и 96-й процентили, чтобы одно выбивающееся пятно не съедало весь контраст)
+  // 2) stretch the blue → pink scale over the spread across the whole city
+  //    (scale ends are the 4th and 96th percentiles, so a single outlier does not eat all the contrast)
   const all = flowers.flatMap(f => f.petals.map(p => p.pm)).sort((a, b) => a - b);
   if (all.length) { lo = all[Math.floor(all.length * .04)]; hi = all[Math.floor(all.length * .96)]; }
   if (hi - lo < 3) { const m = (hi + lo) / 2; lo = m - 1.5; hi = m + 1.5; }
   pmLo = lo; pmHi = hi;
-  // 3) красим: внутри района тон меняется ступенями по ~7% шкалы, спрайт на каждую ступень рисуется один раз
+  // 3) paint: inside a district the tone changes in steps of ~7% of the scale, one sprite is drawn per step
   for (const f of flowers) {
     const cache = new Map(); let sum = 0;
     for (const p of f.petals) {
@@ -471,7 +469,7 @@ function buildSprites() {
     f.stamens = makeStamens(f, f.rand);
   }
   applyWind();
-  // фон: тёмная листва не в фокусе и свечение под цветами
+  // background: dark out-of-focus foliage and a glow under the flowers
   const c = bgCv.getContext('2d'); c.setTransform(RS, 0, 0, RS, 0, 0);
   const bg = c.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * .7);
   bg.addColorStop(0, '#040818'); bg.addColorStop(1, '#010206');
@@ -495,7 +493,7 @@ function wind(x, y, t) {
   const along = x * wcos + y * wsin, gust = 1 - WIND.gust + WIND.gust * Math.sin(t * .31 + along * .0012);
   return gust * (.25 + .55 * Math.sin(t * 1.1 - along * .006) + .3 * Math.sin(t * 2.3 - x * .013 + y * .004 + 1.7));
 }
-// сила и направление ветра под каждым лепестком (сетка прогноза → точка на карте)
+// wind strength and direction under each petal (forecast grid → map point)
 function applyWind() {
   for (const f of flowers) for (const p of f.petals) {
     const w = localAt(f.cx + p.bx, f.cy + p.by, f).wind;
@@ -503,21 +501,21 @@ function applyWind() {
   }
 }
 function drawFlowers(time) {
-  // свои «часы» ветра: чем сильнее ветер на улице, тем быстрее идут волны
+  // the wind has its own clock: the stronger the wind outside, the faster the waves travel
   WIND.clock += Math.min(.1, Math.max(0, (time - WIND.last) / 1000)) * WIND.speed; WIND.last = time;
   const t = reduceMotion ? 0 : WIND.clock, still = reduceMotion ? 0 : 1;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(bgCv, 0, 0);
   for (const f of flowers) {
     const wd = f.d.wind, amp0 = wd ? windAmp(wd.speed) : 1, dir0 = wd ? wd.rad : WIND.dir, dc = Math.cos(dir0), ds = Math.sin(dir0);
-    // цветок целиком: медленно покачивается вокруг сердцевины в своём ритме и клонится по ветру
+    // whole flower: slowly rocks around its heart in its own rhythm and leans with the wind
     const w0 = wind(f.cx, f.cy, t) * still * amp0, own = Math.sin(t * .55 + f.phase * 3.7) + .5 * Math.sin(t * .93 + f.phase * 1.9);
     const rot = still * Math.min(1.4, amp0) * (.03 * own + .022 * w0), rc = Math.cos(rot), rs = Math.sin(rot);
     const ox = (dc * w0 * .14 + Math.cos(f.phase * 5.1) * own * .035 * still) * f.L, oy = (ds * w0 * .14 + Math.sin(f.phase * 5.1) * own * .035 * still) * f.L;
     for (const p of f.petals) {
-      const amp = p.amp, dir = p.wd;   // ветер в точке, где растёт именно этот лепесток
+      const amp = p.amp, dir = p.wd;   // wind at the point where this very petal grows
       const w = wind(f.cx + p.bx, f.cy + p.by, t - p.lag) * still * amp;
-      // лепесток: гнётся по ветру и отдельно дрожит со своей частотой
+      // petal: bends with the wind and also trembles at its own frequency
       const sway = WIND.sway * p.wgt * p.flex * w * Math.sin(dir - p.ang) + still * .07 * Math.min(1.5, amp) * p.flex * (Math.sin(t * (2.1 + p.lag * 2.4) + p.ph) + .5 * Math.sin(t * (4.3 + p.flex) + p.ph * 2.3));
       const stretch = p.sx * (1 + .09 * p.wgt * w * Math.cos(dir - p.ang));
       const a = p.ang + rot + sway, bx = p.bx * rc - p.by * rs, by = p.bx * rs + p.by * rc, ca = Math.cos(a), sa = Math.sin(a), dr = 1 + p.drift * 1.2, s = p.s;
@@ -530,7 +528,7 @@ function drawFlowers(time) {
   }
 }
 
-// ---------- слой 2: стеклянная матрица (WebGL) ----------
+// ---------- layer 2: glass matrix (WebGL) ----------
 const gl = glassCv.getContext('webgl', { antialias: false, alpha: false });
 let prog, tex, uni = {};
 const VERT = `attribute vec2 a; void main(){ gl_Position = vec4(a,0.,1.); }`;
@@ -542,35 +540,35 @@ uniform float uRefr, uDepth, uDisp, uFrost, uSplay, uLightInt, uCorner, uTint; u
 vec3 samp(vec2 px){ return texture2D(uTex, clamp(px / uRes, 0.001, 0.999)).rgb; }
 void main(){
   vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
-  // сетка под курсором плавно раздвигается: плитки рядом крупнее, чуть дальше — немного плотнее, вдали — на своих местах
+  // the grid opens smoothly under the cursor: nearby tiles are larger, slightly further ones denser, distant ones stay put
   vec2 dm = p - uMouse;
   float qz = dot(dm, dm) / (uSigma * uSigma);
-  float zoom = 1. - uHover * exp(-qz * qz);                    // плоская вершина: выбранная плитка остаётся ровным квадратом
+  float zoom = 1. - uHover * exp(-qz * qz);                    // flat top: the selected tile stays a true square
   vec2 pg = uMouse + dm * zoom;
-  float tile = uTile / zoom;                                   // размер плитки в этом месте экрана
-  float unit = tile / 128.;                                    // 1 px макета
+  float tile = uTile / zoom;                                   // tile size at this point of the screen
+  float unit = tile / 128.;                                    // 1 px of the design
   vec2 g = vec2(pg.x, pg.y - uOffY) / uTile;
-  vec2 f = fract(g), pc = (f - .5) * tile;                    // px от центра плитки
+  vec2 f = fract(g), pc = (f - .5) * tile;                    // px from the tile centre
   float halfT = tile * .5;
-  // выбранная плитка (яркость приходит уже анимированной): стекло в ней толще и преломляет сильнее
+  // selected tile (brightness arrives already animated): its glass is thicker and refracts more
   vec2 id = floor(g); float hl = 0.;
   for (int i = 0; i < 4; i++) { vec2 dd = abs(id - uCells[i].xy); if (dd.x < .5 && dd.y < .5) hl += uCells[i].z; }
   float hs = clamp(hl, 0., 1.);
-  float D = min(uDepth * unit * (1. + .6 * hs), halfT);        // Depth — ширина линзы у края
-  // плитка — квадрат с плоским центром; у сторон картинка затягивается внутрь,
-  // а каждая вершина «разворачивается» веером — отсюда лепестки-петли в углах
-  vec2 e2 = halfT - abs(pc);                                   // расстояния до двух ближайших сторон
-  float rho = length(e2);                                      // расстояние до ближайшей вершины
+  float D = min(uDepth * unit * (1. + .6 * hs), halfT);        // Depth: lens width at the edge
+  // a tile is a square with a flat centre; along the sides the picture is pulled inwards,
+  // and every vertex fans out, which makes the petal-like loops in the corners
+  vec2 e2 = halfT - abs(pc);                                   // distances to the two nearest sides
+  float rho = length(e2);                                      // distance to the nearest vertex
   vec2 w = pow(clamp(1. - e2 / D, 0., 1.), vec2(3.));
-  vec2 side = w / max(length(w), 1e-5);                        // внутрь от ближайшей стороны
-  vec2 fan = e2 / max(rho, 1e-5);                              // от вершины
+  vec2 side = w / max(length(w), 1e-5);                        // inwards from the nearest side
+  vec2 fan = e2 / max(rho, 1e-5);                              // away from the vertex
   float corner = (1. - smoothstep(.25 * D, 1.5 * D, rho)) * min(uCorner, 1.);
-  vec2 u = normalize(mix(side, fan, corner) + 1e-5) * -sign(pc); // направление сдвига: внутрь плитки
-  float t = clamp(1. - min(e2.x, e2.y) / D, 0., 1.);           // 0 — плоский центр, 1 — край
-  float pw = mix(3.4, 1.6, uSplay);                            // Splay — как далеко от края заходит изгиб
-  vec2 disp = u * pow(t, pw) * uRefr * D * (.6 + .65 * corner * max(uCorner, 1.)) * (1. + .7 * hs); // Refraction — сила сдвига
-  float ca = uDisp * .16 * (1. + hs);                                      // Dispersion — расхождение каналов
-  float fr = uFrost * unit * .8;                              // Frost — размытие, px
+  vec2 u = normalize(mix(side, fan, corner) + 1e-5) * -sign(pc); // shift direction: into the tile
+  float t = clamp(1. - min(e2.x, e2.y) / D, 0., 1.);           // 0 is the flat centre, 1 is the edge
+  float pw = mix(3.4, 1.6, uSplay);                            // Splay: how far from the edge the bend reaches
+  vec2 disp = u * pow(t, pw) * uRefr * D * (.6 + .65 * corner * max(uCorner, 1.)) * (1. + .7 * hs); // Refraction: shift strength
+  float ca = uDisp * .16 * (1. + hs);                                      // Dispersion: channel separation
+  float fr = uFrost * unit * .8;                              // Frost: blur, px
   vec3 col = vec3(0.);
   for (int i = 0; i < 20; i++) {
     float a = float(i) * 2.39996, rr = sqrt((float(i) + .5) / 20.) * fr;
@@ -580,8 +578,8 @@ void main(){
     col.b += samp(p + disp * (1. - ca) + j).b;
   }
   col /= 20.;
-  col *= 1. - uTint;                                                  // заливка #0000003d из макета
-  // Light — тонкая светлая кромка по краю плитки, ярче со стороны света и напротив
+  col *= 1. - uTint;                                                  // tint fill from the design
+  // Light: a thin bright rim along the tile edge, stronger towards the light and opposite it
   vec2 e = (halfT - abs(pc));
   float edge = min(e.x, e.y);
   vec2 en = e.x < e.y ? vec2(sign(pc.x), 0.) : vec2(0., sign(pc.y));
@@ -590,7 +588,7 @@ void main(){
   float glow = exp(-edge / (2.2 * unit)) * .16;
   vec3 rimCol = vec3(.74, .80, 1.);
   col = mix(col, rimCol, clamp((line * (.38 + .5 * facing) + glow) * uLightInt, 0., 1.));
-  // выбранная плитка темнее соседних — белая подпись на ней читается; по краю остаётся тонкий светлый кант
+  // the selected tile is darker than its neighbours so the white label reads well; a thin light rim remains
   col = mix(col, vec3(.015, .025, .07), clamp(hl * .42, 0., .7));
   col += vec3(.75, .82, 1.) * clamp(hl, 0., 1.6) * .22 * exp(-edge / (tile * .03));
   gl_FragColor = vec4(col, 1.);
@@ -610,17 +608,17 @@ function initGL() {
   for (const n of ['uTex', 'uRes', 'uTile', 'uOffY', 'uRefr', 'uDepth', 'uDisp', 'uFrost', 'uSplay', 'uLightInt', 'uLight', 'uCorner', 'uTint', 'uMouse', 'uHover', 'uSigma', 'uCells']) uni[n] = gl.getUniformLocation(prog, n);
   return true;
 }
-// курсор: позиция и сила увеличения догоняют цель плавно
-// Указатель (px, py) выбирает плитку; увеличение сетки центрируется на этой плитке и плавно переезжает на следующую.
+// cursor: position and zoom strength ease towards their targets
+// The pointer (px, py) picks a tile; the grid zoom centres on that tile and glides to the next one.
 const hov = { x: 0, y: 0, k: 0, tx: 0, ty: 0, tk: 0, px: 0, py: 0 };
-// подсвеченные плитки: текущая разгорается (со вспышкой в момент выбора), прежние плавно гаснут
+// highlighted tiles: the current one lights up (with a flash when picked), previous ones fade out
 let cells = [], labelKey = '';
-const lab = { a: 0, key: '', x: 0, y: 0 };   // подпись: сначала гаснет старая, потом проявляется новая
+const lab = { a: 0, key: '', x: 0, y: 0 };   // label: the old one fades out first, then the new one fades in
 const cellBuf = new Float32Array(12);
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-// Подпись не выходит за клетку: каждая строка ужимается так, чтобы по бокам оставалось по 4 px.
-// Ширину меряем по факту: браузер может не дать шрифту стать мельче своего минимума (часто 12 px),
-// тогда строка дожимается масштабом, а не размером шрифта.
+// The label never leaves the tile: each line shrinks to keep 4 px on both sides.
+// Width is measured as rendered: a browser may refuse fonts below its minimum size (often 12 px),
+// in which case the line is reduced by scaling rather than by font size.
 const MIN_FONT = 12; let fitKey = '';
 const lineWidth = el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
 function fitLabel(size) {
@@ -629,9 +627,9 @@ function fitLabel(size) {
   fitKey = key;
   const room = Math.max(8, size - 8);
   for (const [el, k] of [[cellName, .085], [cellNum, .47], [cellWind, .085]]) {
-    const base = Math.max(size * k, 8), font = Math.max(base, MIN_FONT);   // шрифт не мельче минимума браузера…
+    const base = Math.max(size * k, 8), font = Math.max(base, MIN_FONT);   // never below the browser minimum…
     el.style.transform = 'none'; el.style.fontSize = font + 'px';
-    const w = lineWidth(el), target = Math.min(base / font * w, room), sc = target / Math.max(w, 1);   // …а до нужного размера доводит масштаб
+    const w = lineWidth(el), target = Math.min(base / font * w, room), sc = target / Math.max(w, 1);   // …and scaling takes it down to the needed size
     el.style.transform = sc < .999 ? `scale(${sc.toFixed(4)})` : 'none';
     el.style.height = el.style.lineHeight = (font * sc).toFixed(2) + 'px';
   }
@@ -647,10 +645,9 @@ function renderGlass() {
   if (!gl) return;
   const tile = glassCv.width / GLASS.tiles, la = GLASS.lightAngle * Math.PI / 180;
   const sigma = Math.max(tile * 3.2, glassCv.width * .1), offY = ((glassCv.height / 2) % tile) - tile, now = performance.now();
-  // выбранная плитка должна вместить подпись, поэтому мелкие плитки увеличиваются сильнее
-  const amount = GLASS.hover / 100;   // выбранная плитка крупнее соседних примерно в 1,3 раза
+  const amount = GLASS.hover / 100;   // the selected tile is about 1.3 times larger than normal
   let cur = null;
-  if (hov.tk > 0) {                  // какая плитка под указателем — с учётом того, что сетка сейчас раздвинута
+  if (hov.tk > 0) {                  // which tile is under the pointer, given that the grid is currently opened up
     const mx = hov.x * DPR, my = hov.y * DPR, dx = hov.px * DPR - mx, dy = hov.py * DPR - my, q = (dx * dx + dy * dy) / (sigma * sigma);
     const zoom = 1 - hov.k * amount * Math.exp(-q * q);
     const cx = Math.floor((mx + dx * zoom) / tile), cy = Math.floor((my + dy * zoom - offY) / tile);
@@ -659,7 +656,7 @@ function renderGlass() {
       cur = { x: cx, y: cy, a: 0, t0: now }; cells.push(cur);
       if (cells.length > 4) { const weak = cells.filter(c => c !== cur).sort((a, b) => a.a - b.a)[0]; cells = cells.filter(c => c !== weak); }
     }
-    hov.tx = (cx + .5) * tile / DPR; hov.ty = ((cy + .5) * tile + offY) / DPR;   // центр плитки
+    hov.tx = (cx + .5) * tile / DPR; hov.ty = ((cy + .5) * tile + offY) / DPR;   // tile centre
   }
   const ease = reduceMotion ? 1 : .16;
   if (hov.k < .01) { hov.x = hov.tx; hov.y = hov.ty; }
@@ -668,13 +665,13 @@ function renderGlass() {
   for (const c of cells) c.a += ((c === cur ? 1 : 0) - c.a) * (reduceMotion ? 1 : c === cur ? .2 : .08);
   cells = cells.filter(c => c === cur || c.a > .01);
   cells.forEach((c, i) => { cellBuf[i * 3] = c.x; cellBuf[i * 3 + 1] = c.y; cellBuf[i * 3 + 2] = c.a * (1 + (reduceMotion ? 0 : 1.1 * Math.exp(-(now - c.t0) / 220))); });
-  // подпись в выбранной плитке
+  // label in the selected tile
   const f = cur ? pick(hov.tx, hov.ty) || pick(hov.px, hov.py) : null;
   const want = cur && f ? f.d.id + '|' + cur.x + '|' + cur.y : '';
-  if (lab.key !== want) {            // другая плитка или указатель ушёл: плавно гасим текущую подпись…
+  if (lab.key !== want) {            // another tile, or the pointer left: fade out the current label…
     lab.a += (0 - lab.a) * (reduceMotion ? 1 : .22);
-    if (lab.a < .03) { lab.a = 0; lab.key = want; lab.x = hov.tx; lab.y = hov.ty; if (f && cur) setLabel(f, localAt(hov.tx, hov.ty, f)); }   // …и только потом меняем текст и место
-  } else if (want) {                 // та же плитка: плавно проявляем
+    if (lab.a < .03) { lab.a = 0; lab.key = want; lab.x = hov.tx; lab.y = hov.ty; if (f && cur) setLabel(f, localAt(hov.tx, hov.ty, f)); }   // …and only then change the text and position
+  } else if (want) {                 // same tile: fade in
     setLabel(f, localAt(hov.tx, hov.ty, f)); lab.x = hov.tx; lab.y = hov.ty;
     lab.a += (1 - lab.a) * (reduceMotion ? 1 : .09);
   }
@@ -689,7 +686,7 @@ function renderGlass() {
   gl.uniform1i(uni.uTex, 0);
   gl.uniform2f(uni.uRes, glassCv.width, glassCv.height);
   gl.uniform1f(uni.uTile, tile);
-  gl.uniform1f(uni.uOffY, offY);                                   // ряды центрированы по вертикали, как в макете
+  gl.uniform1f(uni.uOffY, offY);                                   // rows are centred vertically, as in the design
   gl.uniform1f(uni.uRefr, GLASS.refraction / 100);
   gl.uniform1f(uni.uDepth, GLASS.depth);
   gl.uniform1f(uni.uDisp, GLASS.dispersion / 100);
@@ -702,35 +699,35 @@ function renderGlass() {
   gl.uniform1f(uni.uHover, hov.k * amount);
   gl.uniform1f(uni.uSigma, sigma);
   gl.uniform3fv(uni.uCells, cellBuf);
-  gl.uniform2f(uni.uLight, Math.cos(la), -Math.sin(la));           // 45° — свет сверху-справа
+  gl.uniform2f(uni.uLight, Math.cos(la), -Math.sin(la));           // 45°: light from the upper right
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
 function frame(now) { drawFlowers(now); renderGlass(); }
 function loop(now) { frame(now); requestAnimationFrame(loop); }
 
-// ---------- интерактив ----------
+// ---------- interaction ----------
 function pick(x, y) {
   for (let i = flowers.length - 1; i >= 0; i--) if (inside(flowers[i].p, x, y)) return flowers[i];
   return null;
 }
-// Мышь: плитка выбирается наведением. Палец: касанием или ведением по экрану, выбор остаётся после отпускания.
+// Mouse: hovering picks a tile. Finger: touching or dragging picks it, and the choice stays after lifting.
 function point(e) {
   const onPanel = e.target.closest && e.target.closest('#sizes'), touch = e.pointerType !== 'mouse';
-  if (onPanel && touch) return;      // касание панели не сбрасывает выбранную плитку
+  if (onPanel && touch) return;      // touching the panel does not clear the selected tile
   hov.px = e.clientX; hov.py = e.clientY; hov.tk = onPanel ? 0 : 1;
   if (reduceMotion) frame(performance.now());
 }
 addEventListener('pointerdown', point);
 addEventListener('pointermove', point);
 document.documentElement.addEventListener('pointerleave', e => { if (e.pointerType !== 'mouse') return; hov.tk = 0; if (reduceMotion) frame(performance.now()); });
-addEventListener('contextmenu', e => { if (matchMedia('(pointer: coarse)').matches) e.preventDefault(); });   // долгое касание не открывает меню
-// клавиша G показывает слой цветов без стекла
-addEventListener('keydown', e => { if (e.key.toLowerCase() === 'g' || e.key.toLowerCase() === 'п') document.body.classList.toggle('noglass'); });
+addEventListener('contextmenu', e => { if (matchMedia('(pointer: coarse)').matches) e.preventDefault(); });   // a long press does not open the menu
+// G shows the flower layer without glass (by key position, so it works in any keyboard layout)
+addEventListener('keydown', e => { if (e.code === 'KeyG') document.body.classList.toggle('noglass'); });
 
-// ---------- размер сетки ----------
+// ---------- grid size ----------
 const sizesEl = document.getElementById('sizes'), ORDER = ['small', 'medium', 'large'];
 let hideTimer = 0, wheelAcc = 0, wheelLock = 0;
-function wake() {                    // показать переключатель и спрятать через 5 секунд покоя
+function wake() {                    // show the switch and hide it after 5 seconds of inactivity
   sizesEl.classList.add('on');
   clearTimeout(hideTimer); hideTimer = setTimeout(() => sizesEl.classList.remove('on'), 5000);
 }
@@ -739,13 +736,13 @@ function setSize(v) {
   const changed = v !== gridSize; gridSize = v;
   for (const b of sizesEl.children) b.setAttribute('aria-pressed', b.dataset.size === v);
   if (!changed) return;
-  try { localStorage.setItem('grid-size', v); } catch (err) { /* не сохранилось — не страшно */ }
+  try { localStorage.setItem('grid-size', v); } catch (err) { /* not saved, no harm done */ }
   GLASS.tiles = TILES[W < 768 ? 'phone' : 'desktop'][v];
-  cells = []; hov.k = 0;             // старые подсвеченные клетки относятся к прежней сетке
+  cells = []; hov.k = 0;             // old highlighted tiles belong to the previous grid
   if (reduceMotion) frame(performance.now());
 }
 sizesEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setSize(b.dataset.size); wake(); } });
-// прокрутка: вверх — клетки крупнее, вниз — мельче; один шаг за жест
+// scroll up for larger tiles, down for smaller; one step per gesture
 addEventListener('wheel', e => {
   e.preventDefault(); wake();
   const now = performance.now(); if (now < wheelLock) return;
@@ -757,8 +754,19 @@ addEventListener('wheel', e => {
 for (const type of ['pointermove', 'pointerdown', 'keydown']) addEventListener(type, wake);
 setSize(gridSize);
 
-// ---------- данные о воздухе ----------
+// ---------- air data ----------
+// The hourly refresh follows the real clock rather than a timer: timers freeze in background tabs and on
+// sleeping phones, so we check once a minute and immediately when the user returns to the page.
+const HOUR = 60 * 60 * 1000, RETRY = 5 * 60 * 1000;
+let lastAir = 0, lastWind = 0;
+function refreshDue() {
+  if (document.hidden) return;
+  const now = Date.now();
+  if (now - lastAir >= HOUR) refreshAir();
+  if (now - lastWind >= HOUR) refreshWind();
+}
 async function refreshAir() {
+  lastAir = Date.now();
   try {
     const res = await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?' + gridCoords() + '&current=european_aqi,pm2_5&timezone=Europe%2FBelgrade');
     if (!res.ok) throw new Error(res.status);
@@ -769,11 +777,12 @@ async function refreshAir() {
     GRID.pm = pm; GRID.aqi = aqi;
     for (const d of DISTRICTS) { d.aq.pm25 = field(pm, d.lat, d.lon); d.aq.aqi = field(aqi, d.lat, d.lon); }
     buildSprites(); frame(performance.now());
-  } catch (err) { /* остаёмся на встроенном снимке по районам */ }
+  } catch (err) { lastAir = Date.now() - HOUR + RETRY; /* keep the previous data and retry in 5 minutes */ }
 }
 
-// ---------- ветер на улице ----------
+// ---------- outdoor wind ----------
 async function refreshWind() {
+  lastWind = Date.now();
   try {
     const res = await fetch('https://api.open-meteo.com/v1/forecast?' + gridCoords() + '&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=Europe%2FBelgrade');
     if (!res.ok) throw new Error(res.status);
@@ -782,23 +791,23 @@ async function refreshWind() {
     let sx = 0, sy = 0, sum = 0, gsum = 0;
     js.forEach((r, i) => {
       const c = r.current || {}, v = c.wind_speed_10m ?? NaN;
-      // метеонаправление — откуда дует, по часовой от севера; на экране север сверху
+      // meteorological direction is where the wind blows from, clockwise from north; north is up on screen
       const from = (c.wind_direction_10m ?? NaN) * Math.PI / 180;
       wx[i] = -Math.sin(from) * v; wy[i] = Math.cos(from) * v; spd[i] = v; gust[i] = Math.max(c.wind_gusts_10m || 0, v);
       sx += wx[i]; sy += wy[i]; sum += v; gsum += gust[i];
     });
     if (wx.some(Number.isNaN) || wy.some(Number.isNaN)) throw new Error('gaps');
     GRID.wx = wx; GRID.wy = wy; GRID.spd = spd; GRID.gust = gust;
-    for (const d of DISTRICTS) d.wind = windFrom(field(wx, d.lat, d.lon), field(wy, d.lat, d.lon), field(gust, d.lat, d.lon), field(spd, d.lat, d.lon));   // цветок качается по ветру в центре района
+    for (const d of DISTRICTS) d.wind = windFrom(field(wx, d.lat, d.lon), field(wy, d.lat, d.lon), field(gust, d.lat, d.lon), field(spd, d.lat, d.lon));   // the flower sways with the wind at the district centre
     const mean = sum / n;
     if (Math.hypot(sx, sy) > 1e-6) { WIND.dir = Math.atan2(sy, sx); wcos = Math.cos(WIND.dir); wsin = Math.sin(WIND.dir); }
-    WIND.speed = Math.max(.45, Math.min(2.2, .45 + mean / 22));                       // скорость волн
-    WIND.gust = Math.max(.12, Math.min(.6, (gsum / n / Math.max(mean, 1) - 1) * .4));  // насколько ветер порывистый
+    WIND.speed = Math.max(.45, Math.min(2.2, .45 + mean / 22));                       // wave speed
+    WIND.gust = Math.max(.12, Math.min(.6, (gsum / n / Math.max(mean, 1) - 1) * .4));  // how gusty the wind is
     applyWind();
-  } catch (err) { /* нет прогноза — остаётся условный ветер */ }
+  } catch (err) { lastWind = Date.now() - HOUR + RETRY; /* keep the previous wind and retry in 5 minutes */ }
 }
 
-// ---------- запуск ----------
+// ---------- startup ----------
 let glOK = false;
 try { glOK = initGL(); } catch (err) { console.error(err); }
 if (!glOK) glassCv.style.display = 'none';
@@ -806,7 +815,7 @@ function rebuild() { layout(); cells = []; buildSprites(); frame(performance.now
 let rt; const onResize = () => { clearTimeout(rt); rt = setTimeout(rebuild, 120); };
 addEventListener('resize', onResize); addEventListener('orientationchange', onResize);
 if (window.visualViewport) visualViewport.addEventListener('resize', onResize);
-// значок и манифест для «На экран Домой»: значок — кусочек самой карты
+// icon and manifest for Add to Home Screen: the icon is a piece of the map itself
 function webApp() {
   try {
     const ic = document.createElement('canvas'); ic.width = ic.height = 180;
@@ -814,19 +823,18 @@ function webApp() {
     ic.getContext('2d').drawImage(flowersCv, (flowersCv.width - side) / 2, (flowersCv.height - side) / 2, side, side, 0, 0, 180, 180);
     const icon = ic.toDataURL('image/png'), link = document.createElement('link');
     link.rel = 'apple-touch-icon'; link.href = icon; document.head.append(link);
-    const manifest = { name: 'Белград — воздух как цветы', short_name: 'Белград', start_url: location.href, display: 'fullscreen',
+    const manifest = { name: 'Belgrade: air as flowers', short_name: 'Belgrade', start_url: location.href, display: 'fullscreen',
       background_color: '#02030c', theme_color: '#02030c', icons: [{ src: icon, sizes: '180x180', type: 'image/png' }] };
     const m = document.createElement('link'); m.rel = 'manifest';
     m.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' })); document.head.append(m);
-  } catch (err) { /* без значка страница работает так же */ }
+  } catch (err) { /* the page works the same without an icon */ }
 }
 rebuild();
 webApp();
 if (!reduceMotion) requestAnimationFrame(loop);
-refreshAir();
-setInterval(refreshAir, 60 * 60 * 1000);
-refreshWind();
-setInterval(refreshWind, 60 * 60 * 1000);
+refreshDue();
+setInterval(refreshDue, 60 * 1000);
+for (const type of ['visibilitychange', 'pageshow', 'online', 'focus']) addEventListener(type, refreshDue);
 })();
 </script>
 </body>

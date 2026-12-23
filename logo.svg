@@ -24,8 +24,6 @@
 <path d="M128 128 C110 112 112 82 128 62 C144 82 146 112 128 128Z" transform="rotate(270 128 128)" fill="hsl(317 85% 76%)"/>
 <path d="M128 128 C110 112 112 82 128 62 C144 82 146 112 128 128Z" transform="rotate(315 128 128)" fill="hsl(332 85% 76%)"/>
 <circle cx="128" cy="128" r="11" fill="#fff"/>
-<path d="M85.33 0V256M0 85.33H256" stroke="#fff" stroke-opacity=".34" stroke-width="2"/>
-<path d="M170.67 0V256M0 170.67H256" stroke="#fff" stroke-opacity=".34" stroke-width="2"/>
 <rect width="256" height="256" fill="url(#sheen)"/>
 <rect x="1.5" y="1.5" width="253" height="253" rx="56.5" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="3"/>
 </g>

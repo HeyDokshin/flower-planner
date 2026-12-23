@@ -2,31 +2,33 @@
 
 # flower-planner
 
-Карта Белграда в виде цветов. Каждая из 17 городских общин — свой цветок, повторяющий контур района.
-Цвет лепестков идёт от синего к розовому по качеству воздуха, цветы качаются по реальному ветру,
-а поверх лежит сетка стеклянных плиток.
+A map of Belgrade drawn as flowers. Each of the 17 city municipalities is its own flower that follows the district outline.
+Petals run from blue to pink by air quality, the flowers sway in the real outdoor wind,
+and a grid of glass tiles sits on top.
 
-## Запуск
+**Live: https://heydokshin.github.io/flower-planner/**
 
-Откройте `index.html` в браузере или поднимите локальный сервер:
+## Run locally
+
+Open `index.html` in a browser, or start a local server:
 
 ```bash
 python3 -m http.server 8765
 ```
 
-## Как устроено
+## Structure
 
-- `index.html` — готовая страница одним файлом.
-- `src/template.html` — исходник страницы, `src/data.js` — контуры районов и запасной снимок данных.
-- `build.py` — собирает `index.html` из исходников: `python3 build.py`.
+- `index.html`: the finished page in a single file.
+- `src/template.html`: page source; `src/data.js`: district outlines and a fallback data snapshot.
+- `build.py`: builds `index.html` from the sources with `python3 build.py`.
 
-## Данные
+## Data
 
-- Качество воздуха (PM2.5, европейский индекс) и ветер — [Open-Meteo](https://open-meteo.com), сетка с шагом 0,1° над городом, обновление раз в час. Это данные модели, а не датчиков.
-- Контуры общин — © участники [OpenStreetMap](https://www.openstreetmap.org/copyright).
+- Air quality (PM2.5, European AQI) and wind come from [Open-Meteo](https://open-meteo.com) on a 0.1° grid over the city, refreshed every hour. This is model data, not sensor readings.
+- District outlines © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 
-## Управление
+## Controls
 
-- Наведение или касание — показатели в клетке: район, индекс качества воздуха, ветер.
-- Прокрутка или переключатель small / medium / large — размер сетки.
-- Клавиша G — показать цветы без стекла.
+- Hover or touch a tile to see its district, air quality index and wind.
+- Scroll, or use the small / medium / large switch, to change the grid size.
+- Press G to see the flowers without glass.
