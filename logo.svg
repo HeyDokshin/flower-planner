@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="flower-planner">
+<title>flower-planner</title>
+<defs>
+<clipPath id="r"><rect width="256" height="256" rx="58"/></clipPath>
+<radialGradient id="bg" cx="50%" cy="46%" r="75%"><stop offset="0" stop-color="#1b1552"/><stop offset="1" stop-color="#05061a"/></radialGradient>
+<linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<g clip-path="url(#r)">
+<rect width="256" height="256" fill="url(#bg)"/>
+<path d="M128 128 C98 104 100 54 128 22 C156 54 158 104 128 128Z" transform="rotate(22.5 128 128)" fill="hsl(224 78% 58%)" stroke="hsl(224 90% 82%)" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M128 128 C98 104 100 54 128 22 C156 54 158 104 128 128Z" transform="rotate(67.5 128 128)" fill="hsl(239 78% 58%)" stroke="hsl(239 90% 82%)" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M128 128 C98 104 100 54 128 22 C156 54 158 104 128 128Z" transform="rotate(112.5 128 128)" fill="hsl(255 78% 58%)" stroke="hsl(255 90% 82%)" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M128 128 C98 104 100 54 128 22 C156 54 158 104 128 128Z" transform="rotate(157.5 128 128)" fill="hsl(270 78% 58%)" stroke="hsl(270 90% 82%)" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M128 128 C98 104 100 54 128 22 C156 54 158 104 128 128Z" transform="rotate(202.5 128 128)" fill="hsl(286 78% 58%)" stroke="hsl(286 90% 82%)" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M128 128 C98 104 100 54 128 22 C156 54 158 104 128 128Z" transform="rotate(247.5 128 128)" fill="hsl(301 78% 58%)" stroke="hsl(301 90% 82%)" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M128 128 C98 104 100 54 128 22 C156 54 158 104 128 128Z" transform="rotate(292.5 128 128)" fill="hsl(317 78% 58%)" stroke="hsl(317 90% 82%)" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M128 128 C98 104 100 54 128 22 C156 54 158 104 128 128Z" transform="rotate(337.5 128 128)" fill="hsl(332 78% 58%)" stroke="hsl(332 90% 82%)" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M128 128 C110 112 112 82 128 62 C144 82 146 112 128 128Z" transform="rotate(0 128 128)" fill="hsl(224 85% 76%)"/>
+<path d="M128 128 C110 112 112 82 128 62 C144 82 146 112 128 128Z" transform="rotate(45 128 128)" fill="hsl(239 85% 76%)"/>
+<path d="M128 128 C110 112 112 82 128 62 C144 82 146 112 128 128Z" transform="rotate(90 128 128)" fill="hsl(255 85% 76%)"/>
+<path d="M128 128 C110 112 112 82 128 62 C144 82 146 112 128 128Z" transform="rotate(135 128 128)" fill="hsl(270 85% 76%)"/>
+<path d="M128 128 C110 112 112 82 128 62 C144 82 146 112 128 128Z" transform="rotate(180 128 128)" fill="hsl(286 85% 76%)"/>
+<path d="M128 128 C110 112 112 82 128 62 C144 82 146 112 128 128Z" transform="rotate(225 128 128)" fill="hsl(301 85% 76%)"/>
+<path d="M128 128 C110 112 112 82 128 62 C144 82 146 112 128 128Z" transform="rotate(270 128 128)" fill="hsl(317 85% 76%)"/>
+<path d="M128 128 C110 112 112 82 128 62 C144 82 146 112 128 128Z" transform="rotate(315 128 128)" fill="hsl(332 85% 76%)"/>
+<circle cx="128" cy="128" r="11" fill="#fff"/>
+<path d="M85.33 0V256M0 85.33H256" stroke="#fff" stroke-opacity=".34" stroke-width="2"/>
+<path d="M170.67 0V256M0 170.67H256" stroke="#fff" stroke-opacity=".34" stroke-width="2"/>
+<rect width="256" height="256" fill="url(#sheen)"/>
+<rect x="1.5" y="1.5" width="253" height="253" rx="56.5" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="3"/>
+</g>
+</svg>
